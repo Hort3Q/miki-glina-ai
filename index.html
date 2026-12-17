@@ -43,12 +43,72 @@
       <form id="chatForm"><input id="prompt" autocomplete="off" placeholder="Napisz wiadomość do Miki..." aria-label="Wiadomość"><button class="send" type="submit">Wyślij ↑</button></form>
     </section>
   </main>
-  <footer>To wstępny wygląd strony. Połączenie z prawdziwym silnikiem AI dodamy w kolejnym etapie.</footer>
-  <script>
-    const form=document.querySelector('#chatForm'),input=document.querySelector('#prompt'),messages=document.querySelector('#messages');
-    function send(text){if(!text.trim())return;document.querySelector('#welcome').hidden=true;document.querySelector('#suggestions').hidden=true;const u=document.createElement('div');u.className='msg user';u.textContent=text;messages.append(u);const b=document.createElement('div');b.className='msg bot';b.textContent='Dziękuję za wiadomość! To wersja demonstracyjna Miki — w następnym etapie podłączymy prawdziwe AI. 💗';messages.append(b);input.value='';input.focus()}
-    form.addEventListener('submit',e=>{e.preventDefault();send(input.value)});
-    document.querySelectorAll('[data-prompt]').forEach(btn=>btn.addEventListener('click',()=>send(btn.dataset.prompt)));
-  </script>
+  <footer>Miki AI 💗 Twój osobisty asystent.</footer>
+  
+<script>
+  const form = document.querySelector('#chatForm');
+  const input = document.querySelector('#prompt');
+  const messages = document.querySelector('#messages');
+
+  const history = [];
+  let waiting = false;
+
+  async function send(text) {
+    text = text.trim();
+    if (!text || waiting) return;
+
+    document.querySelector('#welcome').hidden = true;
+    document.querySelector('#suggestions').hidden = true;
+
+    const userMessage = document.createElement('div');
+    userMessage.className = 'msg user';
+    userMessage.textContent = text;
+    messages.append(userMessage);
+
+    const botMessage = document.createElement('div');
+    botMessage.className = 'msg bot';
+    botMessage.textContent = 'Miki myśli... 💗';
+    messages.append(botMessage);
+
+    input.value = '';
+    waiting = true;
+    form.querySelector('button').disabled = true;
+
+    try {
+      const response = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: text, history })
+      });
+
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Błąd połączenia');
+
+      botMessage.textContent = data.reply;
+      history.push(
+        { role: 'user', content: text },
+        { role: 'assistant', content: data.reply }
+      );
+
+      if (history.length > 20) history.splice(0, history.length - 20);
+    } catch (error) {
+      botMessage.textContent = 'Oj! Nie udało mi się połączyć z AI. Spróbuj ponownie. 💗';
+      console.error(error);
+    } finally {
+      waiting = false;
+      form.querySelector('button').disabled = false;
+    }
+  }
+
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    send(input.value);
+  });
+
+  document.querySelectorAll('[data-prompt]').forEach(button => {
+    button.addEventListener('click', () => send(button.dataset.prompt));
+  });
+</script>
+
 </body>
 </html>
