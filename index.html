@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#211f22">
+  <title>Miki.Glina.fajnadziewczyna.ai</title>
+  <style>
+    :root{color-scheme:dark;--bg:#211f22;--panel:#2d292e;--text:#fff8fa;--muted:#c9bbc2;--pink:#ffd1dc;--line:#51464d}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#49323f 0,#211f22 55%);color:var(--text);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;display:flex;flex-direction:column}
+    header{width:min(980px,100%);margin:auto;padding:24px 22px 10px;display:flex;align-items:center;gap:13px}
+    .logo{width:46px;height:46px;border-radius:15px;background:var(--pink);color:#39232c;display:grid;place-items:center;font-size:25px;font-weight:800}
+    h1{font-size:clamp(17px,3vw,22px);margin:0}header p{margin:2px 0 0;color:var(--muted);font-size:13px}
+    main{width:min(820px,100%);margin:auto;padding:30px 20px 24px;flex:1;display:flex;flex-direction:column;justify-content:center}
+    .welcome{text-align:center;margin:0 auto 30px;max-width:620px}.welcome .heart{font-size:36px}.welcome h2{font-size:clamp(30px,6vw,48px);line-height:1.1;margin:8px 0;color:var(--pink)}.welcome p{color:var(--muted);margin:10px 0}
+    .suggestions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 auto 20px;width:min(620px,100%)}
+    .suggestion{background:#302a30;border:1px solid var(--line);border-radius:15px;padding:14px;text-align:left;color:var(--text);cursor:pointer}.suggestion:hover{border-color:var(--pink)}.suggestion strong{display:block}.suggestion span{color:var(--muted);font-size:13px}
+    .chat{width:min(700px,100%);margin:0 auto}.messages{display:flex;flex-direction:column;gap:12px;margin-bottom:14px}.msg{max-width:88%;padding:12px 15px;border-radius:16px;white-space:pre-wrap}.bot{background:var(--panel);border:1px solid var(--line);align-self:flex-start}.user{background:var(--pink);color:#39232c;align-self:flex-end}
+    form{display:flex;gap:9px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:8px}input{min-width:0;flex:1;border:0;outline:0;background:transparent;color:var(--text);font:inherit;padding:9px}button.send{border:0;border-radius:12px;background:var(--pink);color:#39232c;font-weight:700;padding:10px 17px;cursor:pointer}
+    footer{text-align:center;color:#a99ba2;font-size:12px;padding:16px 12px 22px}
+    @media(max-width:480px){header{padding-top:18px}.suggestions{grid-template-columns:1fr}.msg{max-width:95%}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">M</div>
+    <div><h1>Miki.Glina.fajnadziewczyna.ai</h1><p>Twój osobisty asystent AI</p></div>
+  </header>
+  <main>
+    <section class="welcome" id="welcome">
+      <div class="heart">💗</div>
+      <h2>Hej! Jestem Miki.</h2>
+      <p>Miło Cię widzieć! Jestem tu, żeby pomagać, szukać pomysłów i rozmawiać. Co dziś robimy?</p>
+    </section>
+    <section class="suggestions" id="suggestions">
+      <button class="suggestion" data-prompt="Pomóż mi wymyślić coś ciekawego."><strong>💡 Pomysły</strong><span>Wymyślmy coś razem</span></button>
+      <button class="suggestion" data-prompt="Pomóż mi znaleźć informacje na interesujący temat."><strong>🔎 Szukanie informacji</strong><span>Wyjaśnij i uporządkuj temat</span></button>
+      <button class="suggestion" data-prompt="Pomóż mi nauczyć się czegoś nowego."><strong>🧠 Nauka</strong><span>Wytłumacz krok po kroku</span></button>
+      <button class="suggestion" data-prompt="Pomóż mi napisać lub poprawić tekst."><strong>✍️ Pisanie</strong><span>Stwórzmy coś dobrego</span></button>
+    </section>
+    <section class="chat">
+      <div class="messages" id="messages" aria-live="polite"></div>
+      <form id="chatForm"><input id="prompt" autocomplete="off" placeholder="Napisz wiadomość do Miki..." aria-label="Wiadomość"><button class="send" type="submit">Wyślij ↑</button></form>
+    </section>
+  </main>
+  <footer>To wstępny wygląd strony. Połączenie z prawdziwym silnikiem AI dodamy w kolejnym etapie.</footer>
+  <script>
+    const form=document.querySelector('#chatForm'),input=document.querySelector('#prompt'),messages=document.querySelector('#messages');
+    function send(text){if(!text.trim())return;document.querySelector('#welcome').hidden=true;document.querySelector('#suggestions').hidden=true;const u=document.createElement('div');u.className='msg user';u.textContent=text;messages.append(u);const b=document.createElement('div');b.className='msg bot';b.textContent='Dziękuję za wiadomość! To wersja demonstracyjna Miki — w następnym etapie podłączymy prawdziwe AI. 💗';messages.append(b);input.value='';input.focus()}
+    form.addEventListener('submit',e=>{e.preventDefault();send(input.value)});
+    document.querySelectorAll('[data-prompt]').forEach(btn=>btn.addEventListener('click',()=>send(btn.dataset.prompt)));
+  </script>
+</body>
+</html>
