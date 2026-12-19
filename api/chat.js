@@ -151,12 +151,12 @@ ${weatherContext ? "\n\nAktualne dane pogodowe:\n" + weatherContext + "\nWykorzy
 
     const data = await response.json();
 
-    if (!response.ok) {
-      console.error("OpenRouter error:", data);
-      return res.status(502).json({
-        error: "Nie udało się połączyć z AI. Spróbuj ponownie."
-      });
-    }
+  if (!response.ok) {
+  console.error("OpenRouter error:", data);
+  return res.status(502).json({
+    error: data?.error?.message || "Nie udało się połączyć z AI. Spróbuj ponownie."
+  });
+}
 
     const reply = data.choices?.[0]?.message?.content;
 
