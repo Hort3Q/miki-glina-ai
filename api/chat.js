@@ -140,10 +140,12 @@ ${weatherContext ? "\n\nAktualne dane pogodowe:\n" + weatherContext + "\nWykorzy
           "Content-Type": "application/json",
           "X-Title": "Miki AI"
         },
-        body: JSON.stringify({
-          model:  "openrouter/free",
-          messages
-        })
+       body: JSON.stringify({
+  model: "openrouter/free",
+  messages,
+  temperature: 0.7,
+  max_tokens: 700
+})
       }
     );
 
