@@ -61,7 +61,24 @@ if (asksAboutWeather) {
       /(?:w|dla|w mieście)\s+([A-ZĄĆĘŁŃÓŚŹŻ][a-ząćęłńóśźż-]+)/i
     );
 
-    const city = cityMatch ? cityMatch[1] : "Warszawa";
+   let city = cityMatch ? cityMatch[1] : "Warszawa";
+
+const cityNames = {
+  "Wyszkowie": "Wyszków",
+  "Krakowie": "Kraków",
+  "Warszawie": "Warszawa",
+  "Gdańsku": "Gdańsk",
+  "Poznaniu": "Poznań",
+  "Wrocławiu": "Wrocław",
+  "Łodzi": "Łódź",
+  "Lublinie": "Lublin",
+  "Olsztynie": "Olsztyn",
+  "Białymstoku": "Białystok",
+  "Szczecinie": "Szczecin",
+  "Katowicach": "Katowice"
+};
+
+city = cityNames[city] || city;
 
     const geoResponse = await fetch(
       `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=pl&format=json`
