@@ -22,8 +22,9 @@ module.exports = async function handler(req, res) {
     }
     let webContext = "";
 
-    const needsWebSearch =
-      /internet|pogod|temperatur|dzisiaj|teraz|aktual|najnowsz|wiadomości|kurs|cena|sprawdź|wyszukaj/i.test(message);
+  const needsWebSearch =
+  /internet|dzisiaj|teraz|aktual|najnowsz|wiadomości|kurs|cena|sprawdź|wyszukaj/i.test(message) &&
+  !/pogod|temperatur|ile stopni|czy pada|deszcz|śnieg|wiatr/i.test(message);
 
     if (needsWebSearch && process.env.TAVILY_API_KEY) {
       try {
