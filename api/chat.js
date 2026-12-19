@@ -45,7 +45,7 @@ Nie udajesz, że masz możliwości, których nie posiadasz.`
           "X-Title": "Miki AI"
         },
         body: JSON.stringify({
-          model: "z-ai/glm-5.3:free",
+          model:  "openrouter/free",
           messages
         })
       }
