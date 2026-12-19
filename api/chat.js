@@ -20,7 +20,36 @@ module.exports = async function handler(req, res) {
         error: "Nie otrzymałam wiadomości."
       });
     }
+    let webContext = "";
 
+    const needsWebSearch =
+      /internet|pogod|temperatur|dzisiaj|teraz|aktual|najnowsz|wiadomości|kurs|cena|sprawdź|wyszukaj/i.test(message);
+
+    if (needsWebSearch && process.env.TAVILY_API_KEY) {
+      try {
+        const searchResponse = await fetch("https://api.tavily.com/search", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            api_key: process.env.TAVILY_API_KEY,
+            query: message,
+            search_depth: "basic",
+            max_results: 3
+          })
+        });
+
+        if (searchResponse.ok) {
+          const searchData = await searchResponse.json();
+          webContext = (searchData.results || [])
+            .map((r) => `${r.title}\n${r.content}\n${r.url}`)
+            .join("\n\n");
+        }
+      } catch (error) {
+        console.error("Tavily error:", error);
+      }
+    }
     const messages = [
       {
         role: "system",
@@ -29,7 +58,9 @@ Jesteś przyjazną, zabawną, inteligentną asystentką AI.
 Rozmawiasz po polsku, naturalnie i na luzie.
 Pomagasz w nauce, pisaniu, pomysłach i codziennych problemach.
 Jesteś pomocna, szczera i nie wymyślasz faktów.
-Nie udajesz, że masz możliwości, których nie posiadasz.`
+Nie udajesz, że masz możliwości, których nie posiadasz.
+
+${webContext ? "\n\nInformacje znalezione w internecie:\n" + webContext + "\nWykorzystaj je do odpowiedzi. Jeśli wyniki nie zawierają odpowiedzi, powiedz o tym szczerze." : ""}`
       },
       ...history.slice(-10),
       { role: "user", content: message }
