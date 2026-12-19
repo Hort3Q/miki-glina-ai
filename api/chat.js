@@ -50,43 +50,49 @@ module.exports = async function handler(req, res) {
         console.error("Tavily error:", error);
       }
     }
-        let weatherContext = "";
+let weatherContext = "";
 
-    const asksAboutWeather =
-      /pogod|temperatur|ile stopni|czy pada|deszcz|śnieg|wiatr/i.test(message);
+const asksAboutWeather =
+  /pogod|temperatur|ile stopni|czy pada|deszcz|śnieg|wiatr/i.test(message);
 
-    if (asksAboutWeather) {
-      try {
-        const geoResponse = await fetch(
-          "https://geocoding-api.open-meteo.com/v1/search?name=Warsaw&count=1&language=pl&format=json"
-        );
+if (asksAboutWeather) {
+  try {
+    const cityMatch = message.match(
+      /(?:w|dla|w mieście)\s+([A-ZĄĆĘŁŃÓŚŹŻ][a-ząćęłńóśźż-]+)/i
+    );
 
-        const geoData = await geoResponse.json();
-        const place = geoData.results?.[0];
+    const city = cityMatch ? cityMatch[1] : "Warszawa";
 
-        if (place) {
-          const weatherResponse = await fetch(
-            `https://api.open-meteo.com/v1/forecast?latitude=${place.latitude}&longitude=${place.longitude}&current=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,wind_speed_10m&timezone=Europe%2FWarsaw`
-          );
+    const geoResponse = await fetch(
+      `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=pl&format=json`
+    );
 
-          const weatherData = await weatherResponse.json();
-          const current = weatherData.current;
+    const geoData = await geoResponse.json();
+    const place = geoData.results?.[0];
 
-          if (current) {
-            weatherContext =
-              `Aktualna pogoda w ${place.name}: ` +
-              `temperatura ${current.temperature_2m}°C, ` +
-              `odczuwalna ${current.apparent_temperature}°C, ` +
-              `wilgotność ${current.relative_humidity_2m}%, ` +
-              `opady ${current.precipitation} mm, ` +
-              `wiatr ${current.wind_speed_10m} km/h. ` +
-              `Czas pomiaru: ${current.time}.`;
-          }
-        }
-      } catch (error) {
-        console.error("Weather error:", error);
+    if (place) {
+      const weatherResponse = await fetch(
+        `https://api.open-meteo.com/v1/forecast?latitude=${place.latitude}&longitude=${place.longitude}&current=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,wind_speed_10m&timezone=Europe%2FWarsaw`
+      );
+
+      const weatherData = await weatherResponse.json();
+      const current = weatherData.current;
+
+      if (current) {
+        weatherContext =
+          `Aktualna pogoda w ${place.name}: ` +
+          `temperatura ${current.temperature_2m}°C, ` +
+          `odczuwalna ${current.apparent_temperature}°C, ` +
+          `wilgotność ${current.relative_humidity_2m}%, ` +
+          `opady ${current.precipitation} mm, ` +
+          `wiatr ${current.wind_speed_10m} km/h. ` +
+          `Czas pomiaru: ${current.time}.`;
       }
     }
+  } catch (error) {
+    console.error("Weather error:", error);
+  }
+}
     const messages = [
             {
         role: "system",
