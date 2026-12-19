@@ -5,65 +5,516 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#211f22">
   <title>Miki.Glina.fajnadziewczyna.ai</title>
+
   <style>
-    :root{color-scheme:dark;--bg:#211f22;--panel:#2d292e;--text:#fff8fa;--muted:#c9bbc2;--pink:#ffd1dc;--line:#51464d}
-    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#49323f 0,#211f22 55%);color:var(--text);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;display:flex;flex-direction:column}
-    header{width:min(980px,100%);margin:auto;padding:24px 22px 10px;display:flex;align-items:center;gap:13px}
-    .logo{width:46px;height:46px;border-radius:15px;background:var(--pink);color:#39232c;display:grid;place-items:center;font-size:25px;font-weight:800}
-    h1{font-size:clamp(17px,3vw,22px);margin:0}header p{margin:2px 0 0;color:var(--muted);font-size:13px}
-    main{width:min(820px,100%);margin:auto;padding:30px 20px 24px;flex:1;display:flex;flex-direction:column;justify-content:center}
-    .welcome{text-align:center;margin:0 auto 30px;max-width:620px}.welcome .heart{font-size:36px}.welcome h2{font-size:clamp(30px,6vw,48px);line-height:1.1;margin:8px 0;color:var(--pink)}.welcome p{color:var(--muted);margin:10px 0}
-    .suggestions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 auto 20px;width:min(620px,100%)}
-    .suggestion{background:#302a30;border:1px solid var(--line);border-radius:15px;padding:14px;text-align:left;color:var(--text);cursor:pointer}.suggestion:hover{border-color:var(--pink)}.suggestion strong{display:block}.suggestion span{color:var(--muted);font-size:13px}
-    .chat{width:min(700px,100%);margin:0 auto}.messages{display:flex;flex-direction:column;gap:12px;margin-bottom:14px}.msg{max-width:88%;padding:12px 15px;border-radius:16px;white-space:pre-wrap}.bot{background:var(--panel);border:1px solid var(--line);align-self:flex-start}.user{background:var(--pink);color:#39232c;align-self:flex-end}
-    form{display:flex;gap:9px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:8px}input{min-width:0;flex:1;border:0;outline:0;background:transparent;color:var(--text);font:inherit;padding:9px}button.send{border:0;border-radius:12px;background:var(--pink);color:#39232c;font-weight:700;padding:10px 17px;cursor:pointer}
-    footer{text-align:center;color:#a99ba2;font-size:12px;padding:16px 12px 22px}
-    @media(max-width:480px){header{padding-top:18px}.suggestions{grid-template-columns:1fr}.msg{max-width:95%}}
+    :root {
+      color-scheme: dark;
+      --bg: #211f22;
+      --panel: #2d292e;
+      --text: #fff8fa;
+      --muted: #c9bbc2;
+      --pink: #ffd1dc;
+      --line: #51464d;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font: 15px/1.5 system-ui, sans-serif;
+    }
+
+    .app {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: 260px;
+      flex-shrink: 0;
+      background: #252126;
+      border-right: 1px solid var(--line);
+      padding: 18px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 5px;
+    }
+
+    .logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 13px;
+      background: var(--pink);
+      color: #39232c;
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      font-weight: 800;
+    }
+
+    .brand strong { font-size: 14px; }
+
+    .new-chat {
+      border: 1px solid var(--line);
+      background: #342d34;
+      color: var(--text);
+      border-radius: 13px;
+      padding: 12px;
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .new-chat:hover, .chat-item:hover {
+      border-color: var(--pink);
+    }
+
+    .history-title {
+      color: var(--muted);
+      font-size: 12px;
+      padding: 0 8px;
+      margin-bottom: -10px;
+    }
+
+    .chat-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      overflow-y: auto;
+    }
+
+    .chat-item {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 10px;
+      text-align: left;
+      cursor: pointer;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font: inherit;
+    }
+
+    .chat-item.active {
+      background: var(--panel);
+      border-color: var(--line);
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      color: var(--muted);
+      font-size: 12px;
+      padding: 8px;
+    }
+
+    .main {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      background:
+        radial-gradient(ellipse at 50% 0%, #49323f 0, #211f22 55%);
+    }
+
+    header {
+      padding: 20px 24px;
+      border-bottom: 1px solid rgba(81,70,77,.5);
+    }
+
+    header h1 {
+      font-size: 18px;
+      margin: 0;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 12px;
+      margin: 2px 0 0;
+    }
+
+    .content {
+      width: min(820px, 100%);
+      margin: auto;
+      padding: 30px 20px 20px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .welcome {
+      text-align: center;
+      margin: 0 auto 30px;
+      max-width: 620px;
+    }
+
+    .heart { font-size: 36px; }
+
+    .welcome h2 {
+      font-size: clamp(30px, 6vw, 48px);
+      line-height: 1.1;
+      margin: 8px 0;
+      color: var(--pink);
+    }
+
+    .welcome p { color: var(--muted); }
+
+    .suggestions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin: 0 auto 20px;
+      width: min(620px, 100%);
+    }
+
+    .suggestion {
+      background: #302a30;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      padding: 14px;
+      text-align: left;
+      color: var(--text);
+      cursor: pointer;
+      font: inherit;
+    }
+
+    .suggestion:hover { border-color: var(--pink); }
+
+    .suggestion strong { display: block; }
+
+    .suggestion span {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .chat {
+      width: min(700px, 100%);
+      margin: 0 auto;
+    }
+
+    .messages {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .msg {
+      max-width: 88%;
+      padding: 12px 15px;
+      border-radius: 16px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .bot {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      align-self: flex-start;
+    }
+
+    .user {
+      background: var(--pink);
+      color: #39232c;
+      align-self: flex-end;
+    }
+
+    form {
+      display: flex;
+      gap: 9px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 8px;
+    }
+
+    input {
+      min-width: 0;
+      flex: 1;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: var(--text);
+      font: inherit;
+      padding: 9px;
+    }
+
+    button.send {
+      border: 0;
+      border-radius: 12px;
+      background: var(--pink);
+      color: #39232c;
+      font-weight: 700;
+      padding: 10px 17px;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: .6;
+      cursor: wait;
+    }
+
+    footer {
+      text-align: center;
+      color: #a99ba2;
+      font-size: 12px;
+      padding: 16px;
+    }
+
+    @media(max-width:650px) {
+      .app { flex-direction: column; }
+
+      .sidebar {
+        width: 100%;
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+        padding: 10px;
+        gap: 9px;
+      }
+
+      .brand { display: none; }
+
+      .chat-list {
+        flex-direction: row;
+        overflow-x: auto;
+      }
+
+      .chat-item { min-width: 130px; }
+
+      .history-title { margin: 0; }
+
+      .sidebar-footer { display: none; }
+
+      header { padding: 14px 18px; }
+
+      .suggestions { grid-template-columns: 1fr; }
+
+      .msg { max-width: 95%; }
+    }
   </style>
 </head>
+
 <body>
-  <header>
-    <div class="logo">M</div>
-    <div><h1>Miki.Glina.fajnadziewczyna.ai</h1><p>Twój osobisty asystent AI</p></div>
-  </header>
-  <main>
-    <section class="welcome" id="welcome">
-      <div class="heart">💗</div>
-      <h2>Hej! Jestem Miki.</h2>
-      <p>Miło Cię widzieć! Jestem tu, żeby pomagać, szukać pomysłów i rozmawiać. Co dziś robimy?</p>
-    </section>
-    <section class="suggestions" id="suggestions">
-      <button class="suggestion" data-prompt="Pomóż mi wymyślić coś ciekawego."><strong>💡 Pomysły</strong><span>Wymyślmy coś razem</span></button>
-      <button class="suggestion" data-prompt="Pomóż mi znaleźć informacje na interesujący temat."><strong>🔎 Szukanie informacji</strong><span>Wyjaśnij i uporządkuj temat</span></button>
-      <button class="suggestion" data-prompt="Pomóż mi nauczyć się czegoś nowego."><strong>🧠 Nauka</strong><span>Wytłumacz krok po kroku</span></button>
-      <button class="suggestion" data-prompt="Pomóż mi napisać lub poprawić tekst."><strong>✍️ Pisanie</strong><span>Stwórzmy coś dobrego</span></button>
-    </section>
-    <section class="chat">
-      <div class="messages" id="messages" aria-live="polite"></div>
-      <form id="chatForm"><input id="prompt" autocomplete="off" placeholder="Napisz wiadomość do Miki..." aria-label="Wiadomość"><button class="send" type="submit">Wyślij ↑</button></form>
-    </section>
-  </main>
-  <footer>Miki AI 💗 Twój osobisty asystent.</footer>
-  
+<div class="app">
+
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">M</div>
+      <strong>Miki AI 💗</strong>
+    </div>
+
+    <button class="new-chat" id="newChat">＋ Nowa rozmowa</button>
+
+    <div class="history-title">Historia rozmów</div>
+    <div class="chat-list" id="chatList"></div>
+
+    <div class="sidebar-footer">
+      Miki.Glina.fajnadziewczyna.ai
+    </div>
+  </aside>
+
+  <div class="main">
+    <header>
+      <h1>Miki.Glina.fajnadziewczyna.ai</h1>
+      <p>Twój osobisty asystent AI</p>
+    </header>
+
+    <main class="content">
+      <section class="welcome" id="welcome">
+        <div class="heart">💗</div>
+        <h2>Hej! Jestem Miki.</h2>
+        <p>Miło Cię widzieć! Jestem tu, żeby pomagać, szukać pomysłów i rozmawiać. Co dziś robimy?</p>
+      </section>
+
+      <section class="suggestions" id="suggestions">
+        <button class="suggestion" data-prompt="Pomóż mi wymyślić coś ciekawego.">
+          <strong>💡 Pomysły</strong>
+          <span>Wymyślmy coś razem</span>
+        </button>
+
+        <button class="suggestion" data-prompt="Pomóż mi znaleźć informacje na interesujący temat.">
+          <strong>🔎 Szukanie informacji</strong>
+          <span>Wyjaśnij i uporządkuj temat</span>
+        </button>
+
+        <button class="suggestion" data-prompt="Pomóż mi nauczyć się czegoś nowego.">
+          <strong>🧠 Nauka</strong>
+          <span>Wytłumacz krok po kroku</span>
+        </button>
+
+        <button class="suggestion" data-prompt="Pomóż mi napisać lub poprawić tekst.">
+          <strong>✍️ Pisanie</strong>
+          <span>Stwórzmy coś dobrego</span>
+        </button>
+      </section>
+
+      <section class="chat">
+        <div class="messages" id="messages" aria-live="polite"></div>
+
+        <form id="chatForm">
+          <input id="prompt" autocomplete="off"
+            placeholder="Napisz wiadomość do Miki..."
+            aria-label="Wiadomość">
+          <button class="send" type="submit">Wyślij ↑</button>
+        </form>
+      </section>
+    </main>
+
+    <footer>Miki AI 💗 Twój osobisty asystent.</footer>
+  </div>
+</div>
+
 <script>
   const form = document.querySelector('#chatForm');
   const input = document.querySelector('#prompt');
   const messages = document.querySelector('#messages');
+  const chatList = document.querySelector('#chatList');
+  const welcome = document.querySelector('#welcome');
+  const suggestions = document.querySelector('#suggestions');
 
-  const history = [];
+  const STORAGE_KEY = 'miki_conversations_v1';
+
+  let conversations = [];
+  let currentId = null;
   let waiting = false;
+
+  function loadConversations() {
+    try {
+      conversations = JSON.parse(
+        localStorage.getItem(STORAGE_KEY) || '[]'
+      );
+
+      if (!Array.isArray(conversations)) {
+        conversations = [];
+      }
+    } catch (error) {
+      conversations = [];
+    }
+  }
+
+  function saveConversations() {
+    try {
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify(conversations)
+      );
+    } catch (error) {
+      console.error('Nie udało się zapisać rozmów:', error);
+    }
+  }
+
+  function currentChat() {
+    return conversations.find(chat => chat.id === currentId);
+  }
+
+  function createConversation() {
+    const chat = {
+      id: Date.now().toString() + Math.random().toString(36).slice(2),
+      title: 'Nowa rozmowa',
+      messages: [],
+      createdAt: new Date().toISOString()
+    };
+
+    conversations.unshift(chat);
+    currentId = chat.id;
+
+    saveConversations();
+    renderChatList();
+    renderMessages();
+  }
+
+  function selectConversation(id) {
+    if (waiting) return;
+
+    currentId = id;
+    renderChatList();
+    renderMessages();
+  }
+
+  function renderChatList() {
+    chatList.innerHTML = '';
+
+    conversations.forEach(chat => {
+      const button = document.createElement('button');
+      button.className = 'chat-item';
+      button.textContent = chat.title || 'Nowa rozmowa';
+
+      if (chat.id === currentId) {
+        button.classList.add('active');
+      }
+
+      button.addEventListener('click', () => {
+        selectConversation(chat.id);
+      });
+
+      chatList.append(button);
+    });
+  }
+
+  function renderMessages() {
+    const chat = currentChat();
+
+    messages.innerHTML = '';
+
+    const hasMessages = chat && chat.messages.length > 0;
+
+    welcome.hidden = !!hasMessages;
+    suggestions.hidden = !!hasMessages;
+
+    if (!chat) {
+      welcome.hidden = false;
+      suggestions.hidden = false;
+      return;
+    }
+
+    chat.messages.forEach(item => {
+      const element = document.createElement('div');
+      element.className = 'msg ' +
+        (item.role === 'user' ? 'user' : 'bot');
+
+      element.textContent = item.content;
+      messages.append(element);
+    });
+  }
 
   async function send(text) {
     text = text.trim();
+
     if (!text || waiting) return;
 
-    document.querySelector('#welcome').hidden = true;
-    document.querySelector('#suggestions').hidden = true;
+    if (!currentChat()) {
+      createConversation();
+    }
 
-    const userMessage = document.createElement('div');
-    userMessage.className = 'msg user';
-    userMessage.textContent = text;
-    messages.append(userMessage);
+    const chat = currentChat();
+    const previousHistory = chat.messages.slice(-20);
+
+    chat.messages.push({
+      role: 'user',
+      content: text
+    });
+
+    if (chat.title === 'Nowa rozmowa') {
+      chat.title = text.length > 35
+        ? text.slice(0, 35) + '…'
+        : text;
+    }
+
+    saveConversations();
+    renderChatList();
+    renderMessages();
 
     const botMessage = document.createElement('div');
     botMessage.className = 'msg bot';
@@ -77,23 +528,35 @@
     try {
       const response = await fetch('/api/chat', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: text, history })
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          message: text,
+          history: previousHistory
+        })
       });
 
       const data = await response.json();
-      if (!response.ok) throw new Error(data.error || 'Błąd połączenia');
+
+      if (!response.ok) {
+        throw new Error(data.error || 'Błąd połączenia');
+      }
+
+      chat.messages.push({
+        role: 'assistant',
+        content: data.reply
+      });
 
       botMessage.textContent = data.reply;
-      history.push(
-        { role: 'user', content: text },
-        { role: 'assistant', content: data.reply }
-      );
+      saveConversations();
 
-      if (history.length > 20) history.splice(0, history.length - 20);
     } catch (error) {
-      botMessage.textContent = 'Oj! Nie udało mi się połączyć z AI. Spróbuj ponownie. 💗';
+      botMessage.textContent =
+        'Oj! Nie udało mi się połączyć z AI. Spróbuj ponownie. 💗';
+
       console.error(error);
+
     } finally {
       waiting = false;
       form.querySelector('button').disabled = false;
@@ -105,9 +568,26 @@
     send(input.value);
   });
 
-  document.querySelectorAll('[data-prompt]').forEach(button => {
-    button.addEventListener('click', () => send(button.dataset.prompt));
+  document.querySelector('#newChat').addEventListener('click', () => {
+    if (waiting) return;
+    createConversation();
+    input.focus();
   });
+
+  document.querySelectorAll('[data-prompt]').forEach(button => {
+    button.addEventListener('click', () => {
+      send(button.dataset.prompt);
+    });
+  });
+
+  loadConversations();
+
+  if (conversations.length > 0) {
+    currentId = conversations[0].id;
+  }
+
+  renderChatList();
+  renderMessages();
 </script>
 
 </body>
