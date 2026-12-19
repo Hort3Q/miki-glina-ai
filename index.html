@@ -384,11 +384,18 @@
   const welcome = document.querySelector('#welcome');
   const suggestions = document.querySelector('#suggestions');
 
-  const STORAGE_KEY = 'miki_conversations_v1';
+const STORAGE_KEY = 'miki_conversations_v1';
+const MEMORY_KEY = 'miki_memory_v1';
 
-  let conversations = [];
-  let currentId = null;
-  let waiting = false;
+let conversations = [];
+let currentId = null;
+let waiting = false;
+let memory = localStorage.getItem(MEMORY_KEY) || '';
+
+function saveMemory(newMemory) {
+  memory = newMemory;
+  localStorage.setItem(MEMORY_KEY, memory);
+}
 
   function loadConversations() {
     try {
@@ -532,21 +539,26 @@
           'Content-Type': 'application/json'
         },
         body: JSON.stringify({
-          message: text,
-          history: previousHistory
-        })
+  message: text,
+  history: previousHistory,
+  memory: memory
+})
       });
 
       const data = await response.json();
 
-      if (!response.ok) {
-        throw new Error(data.error || 'Błąd połączenia');
-      }
+     if (!response.ok) {
+  throw new Error(data.error || 'Błąd połączenia');
+}
 
-      chat.messages.push({
-        role: 'assistant',
-        content: data.reply
-      });
+if (typeof data.memory === 'string') {
+  saveMemory(data.memory);
+}
+
+chat.messages.push({
+  role: 'assistant',
+  content: data.reply
+});
 
       botMessage.textContent = data.reply;
       saveConversations();
