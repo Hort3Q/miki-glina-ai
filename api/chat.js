@@ -45,7 +45,7 @@ Nie udajesz, że masz możliwości, których nie posiadasz.`
           "X-Title": "Miki AI"
         },
         body: JSON.stringify({
-          model: "nvidia/nemotron-3-ultra-550b-a55b:free",
+          model: "openrouter/free",
           messages
         })
       }
