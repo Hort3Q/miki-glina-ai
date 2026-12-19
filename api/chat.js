@@ -50,8 +50,45 @@ module.exports = async function handler(req, res) {
         console.error("Tavily error:", error);
       }
     }
+        let weatherContext = "";
+
+    const asksAboutWeather =
+      /pogod|temperatur|ile stopni|czy pada|deszcz|śnieg|wiatr/i.test(message);
+
+    if (asksAboutWeather) {
+      try {
+        const geoResponse = await fetch(
+          "https://geocoding-api.open-meteo.com/v1/search?name=Warsaw&count=1&language=pl&format=json"
+        );
+
+        const geoData = await geoResponse.json();
+        const place = geoData.results?.[0];
+
+        if (place) {
+          const weatherResponse = await fetch(
+            `https://api.open-meteo.com/v1/forecast?latitude=${place.latitude}&longitude=${place.longitude}&current=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,wind_speed_10m&timezone=Europe%2FWarsaw`
+          );
+
+          const weatherData = await weatherResponse.json();
+          const current = weatherData.current;
+
+          if (current) {
+            weatherContext =
+              `Aktualna pogoda w ${place.name}: ` +
+              `temperatura ${current.temperature_2m}°C, ` +
+              `odczuwalna ${current.apparent_temperature}°C, ` +
+              `wilgotność ${current.relative_humidity_2m}%, ` +
+              `opady ${current.precipitation} mm, ` +
+              `wiatr ${current.wind_speed_10m} km/h. ` +
+              `Czas pomiaru: ${current.time}.`;
+          }
+        }
+      } catch (error) {
+        console.error("Weather error:", error);
+      }
+    }
     const messages = [
-      {
+            {
         role: "system",
         content: `Jesteś Miki.Glina.fajnadziewczyna.ai.
 Jesteś przyjazną, zabawną, inteligentną asystentką AI.
@@ -60,7 +97,9 @@ Pomagasz w nauce, pisaniu, pomysłach i codziennych problemach.
 Jesteś pomocna, szczera i nie wymyślasz faktów.
 Nie udajesz, że masz możliwości, których nie posiadasz.
 
-${webContext ? "\n\nInformacje znalezione w internecie:\n" + webContext + "\nWykorzystaj je do odpowiedzi. Jeśli wyniki nie zawierają odpowiedzi, powiedz o tym szczerze." : ""}`
+${webContext ? "\n\nInformacje znalezione w internecie:\n" + webContext + "\nWykorzystaj je do odpowiedzi. Jeśli wyniki nie zawierają odpowiedzi, powiedz o tym szczerze." : ""}
+
+${weatherContext ? "\n\nAktualne dane pogodowe:\n" + weatherContext + "\nWykorzystaj te dane, nie zgaduj temperatury." : ""}`
       },
       ...history.slice(-10),
       { role: "user", content: message }
