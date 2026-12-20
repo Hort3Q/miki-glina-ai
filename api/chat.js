@@ -141,7 +141,7 @@ ${weatherContext ? "\n\nAktualne dane pogodowe:\n" + weatherContext + "\nWykorzy
           "X-Title": "Miki AI"
         },
        body: JSON.stringify({
- model: "openrouter/free",
+ model: "nvidia/nemotron-3.5-super-vl:free",
   messages,
   temperature: 0.7,
   max_tokens: 700
