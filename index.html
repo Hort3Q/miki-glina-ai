@@ -471,30 +471,44 @@ function saveMemory(newMemory) {
   }
 
   function renderMessages() {
-    const chat = currentChat();
+  const chat = currentChat();
 
-    messages.innerHTML = '';
+  messages.innerHTML = '';
 
-    const hasMessages = chat && chat.messages.length > 0;
+  const hasMessages = chat && chat.messages.length > 0;
 
-    welcome.hidden = !!hasMessages;
-    suggestions.hidden = !!hasMessages;
+  welcome.hidden = !!hasMessages;
+  suggestions.hidden = !!hasMessages;
 
-    if (!chat) {
-      welcome.hidden = false;
-      suggestions.hidden = false;
-      return;
+  if (!chat) {
+    welcome.hidden = false;
+    suggestions.hidden = false;
+    return;
+  }
+
+  chat.messages.forEach(item => {
+    const element = document.createElement('div');
+    element.className = 'msg ' +
+      (item.role === 'user' ? 'user' : 'bot');
+
+    if (item.imageUrl) {
+      const img = document.createElement('img');
+      img.src = item.imageUrl;
+      img.alt = 'Obraz wygenerowany przez Miki';
+      img.style.maxWidth = '100%';
+      img.style.width = '100%';
+      img.style.borderRadius = '12px';
+      img.style.marginTop = '8px';
+      img.style.display = 'block';
+
+      element.append(img);
+    } else {
+      element.textContent = item.content;
     }
 
-    chat.messages.forEach(item => {
-      const element = document.createElement('div');
-      element.className = 'msg ' +
-        (item.role === 'user' ? 'user' : 'bot');
-
-      element.textContent = item.content;
-      messages.append(element);
-    });
-  }
+    messages.append(element);
+  });
+}
 
   async function send(text) {
     text = text.trim();
@@ -533,6 +547,30 @@ function saveMemory(newMemory) {
     form.querySelector('button').disabled = true;
 
     try {
+      const imageCommand = text.match(
+  /(?:wygeneruj|stwórz|stworz|narysuj)\s+(?:mi\s+)?(?:obraz(?:ek)?|grafikę|grafike|zdjęcie|zdjecie)\s*(?:przedstawiający|przedstawiającą|przedstawiajacy|z|:)?\s*(.+)$/i
+);
+
+if (imageCommand) {
+  const prompt = imageCommand[1].trim();
+
+  const imageUrl =
+    'https://image.pollinations.ai/prompt/' +
+    encodeURIComponent(prompt) +
+    '?width=768&height=768';
+
+  chat.messages.push({
+    role: 'assistant',
+    content: 'Oto Twój obraz! 💗',
+    imageUrl: imageUrl
+  });
+
+  botMessage.remove();
+  saveConversations();
+  renderMessages();
+
+  return;
+}
       const response = await fetch('/api/chat', {
         method: 'POST',
         headers: {
